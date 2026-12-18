@@ -1,0 +1,585 @@
+{
+  "name": "teapot",
+  "displayName": "Teapot",
+  "description": "Gitea in VS Code: branches, commits and diffs like in Fork, plus safe pull requests",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/volodymyr-vy/teapot"
+  },
+  "bugs": {
+    "url": "https://github.com/volodymyr-vy/teapot/issues"
+  },
+  "homepage": "https://github.com/volodymyr-vy/teapot#readme",
+  "keywords": [
+    "gitea",
+    "pull request",
+    "merge",
+    "git"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "giteaPr",
+          "title": "Teapot",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "giteaPr": [
+        {
+          "id": "giteaPr.repo",
+          "name": "Repository",
+          "contextualTitle": "Teapot"
+        },
+        {
+          "id": "giteaPr.stashes",
+          "name": "Stashes",
+          "contextualTitle": "Teapot"
+        },
+        {
+          "id": "giteaPr.changes",
+          "name": "Changes",
+          "contextualTitle": "Teapot",
+          "when": "teapot.hasChanges"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "giteaPr.repo",
+        "when": "teapot.stage == loading",
+        "contents": "Connecting to Gitea…"
+      },
+      {
+        "view": "giteaPr.repo",
+        "when": "teapot.stage == noUrl",
+        "contents": "Teapot creates and merges Gitea pull requests right from VS Code.\nEnter the URL of your Gitea server.\n[$(server) Set Server URL](command:giteaPr.setUrl)\n[$(window) Open Teapot Tab](command:giteaPr.open)"
+      },
+      {
+        "view": "giteaPr.repo",
+        "when": "teapot.stage == noToken",
+        "contents": "An access token with repository: Read and Write and user: Read is needed.\n[$(link-external) Open Token Page](command:giteaPr.openTokenPage)\n[$(key) Paste Token](command:giteaPr.setToken)\n[Change Server](command:giteaPr.setUrl)"
+      },
+      {
+        "view": "giteaPr.repo",
+        "when": "teapot.stage == noRepo",
+        "contents": "The open folder has no git repository with a remote on this Gitea. Choose a repository by hand.\n[$(repo) Choose Repository…](command:giteaPr.pickRepo)\n[$(window) Open Teapot Tab](command:giteaPr.open)"
+      },
+      {
+        "view": "giteaPr.stashes",
+        "when": "teapot.stage == ready && teapot.local",
+        "contents": "No stashes.\nA stash puts uncommitted changes aside, so you can switch branches with a clean folder and bring them back later.\n[Stash Changes…](command:giteaPr.stash)"
+      },
+      {
+        "view": "giteaPr.stashes",
+        "when": "teapot.stage == ready && !teapot.local",
+        "contents": "Stashes live in your local clone. Locate or clone the repository on the Teapot tab to see them."
+      },
+      {
+        "view": "giteaPr.stashes",
+        "when": "teapot.stage != ready",
+        "contents": "Stashes of the selected repository appear here."
+      }
+    ],
+    "commands": [
+      {
+        "command": "giteaPr.newPr",
+        "title": "Create Pull Request",
+        "category": "Teapot",
+        "icon": "$(git-pull-request-create)"
+      },
+      {
+        "command": "giteaPr.refresh",
+        "title": "Refresh",
+        "category": "Teapot",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "giteaPr.pickRepo",
+        "title": "Switch Repository…",
+        "category": "Teapot",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "giteaPr.open",
+        "title": "Open Teapot Tab",
+        "category": "Teapot",
+        "icon": "$(window)"
+      },
+      {
+        "command": "giteaPr.resetRepo",
+        "title": "Use Repository of Open Folder",
+        "category": "Teapot",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "giteaPr.setToken",
+        "title": "Set Access Token",
+        "category": "Teapot",
+        "icon": "$(key)"
+      },
+      {
+        "command": "giteaPr.setUrl",
+        "title": "Set Server URL",
+        "category": "Teapot",
+        "icon": "$(server)"
+      },
+      {
+        "command": "giteaPr.openTokenPage",
+        "title": "Open Token Page",
+        "category": "Teapot",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "giteaPr.push",
+        "title": "Push",
+        "category": "Teapot",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "giteaPr.showPr",
+        "title": "Show in Teapot Tab",
+        "category": "Teapot",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "giteaPr.mergePr",
+        "title": "Merge…",
+        "category": "Teapot",
+        "icon": "$(git-merge)"
+      },
+      {
+        "command": "giteaPr.rebasePr",
+        "title": "Update Branch (Rebase)…",
+        "category": "Teapot",
+        "icon": "$(repo-sync)"
+      },
+      {
+        "command": "giteaPr.openInBrowser",
+        "title": "Open in Gitea",
+        "category": "Teapot",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "giteaPr.copyLink",
+        "title": "Copy Link",
+        "category": "Teapot",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "giteaPr.compare",
+        "title": "View Changes in Gitea",
+        "category": "Teapot",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "giteaPr.signOut",
+        "title": "Sign Out",
+        "category": "Teapot",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "giteaPr.createBranch",
+        "title": "New Branch…",
+        "category": "Teapot",
+        "icon": "$(git-branch-create)"
+      },
+      {
+        "command": "giteaPr.viewChanges",
+        "title": "View Changes",
+        "category": "Teapot",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "giteaPr.openChange",
+        "title": "Open Diff",
+        "category": "Teapot",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "giteaPr.clearChanges",
+        "title": "Close Changes",
+        "category": "Teapot",
+        "icon": "$(close)"
+      },
+      {
+        "command": "giteaPr.showBranch",
+        "title": "Show Commits",
+        "category": "Teapot",
+        "icon": "$(history)"
+      },
+      {
+        "command": "giteaPr.checkout",
+        "title": "Checkout",
+        "category": "Teapot",
+        "icon": "$(check)"
+      },
+      {
+        "command": "giteaPr.fetch",
+        "title": "Fetch",
+        "category": "Teapot",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "giteaPr.pull",
+        "title": "Pull",
+        "category": "Teapot",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "giteaPr.stash",
+        "title": "Stash Changes…",
+        "category": "Teapot",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "giteaPr.stashApply",
+        "title": "Apply Stash (Keep It)",
+        "category": "Teapot",
+        "icon": "$(check)"
+      },
+      {
+        "command": "giteaPr.stashPop",
+        "title": "Pop Stash (Apply and Delete)",
+        "category": "Teapot",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "giteaPr.stashDrop",
+        "title": "Delete Stash…",
+        "category": "Teapot",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "giteaPr.stashShow",
+        "title": "Show Stash Files",
+        "category": "Teapot",
+        "icon": "$(list-flat)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "giteaPr.createBranch",
+          "when": "view == giteaPr.repo && teapot.stage == ready && teapot.local",
+          "group": "navigation@1"
+        },
+        {
+          "command": "giteaPr.refresh",
+          "when": "view == giteaPr.repo",
+          "group": "navigation@2"
+        },
+        {
+          "command": "giteaPr.pickRepo",
+          "when": "view == giteaPr.repo",
+          "group": "navigation@3"
+        },
+        {
+          "command": "giteaPr.open",
+          "when": "view == giteaPr.repo",
+          "group": "navigation@4"
+        },
+        {
+          "command": "giteaPr.resetRepo",
+          "when": "view == giteaPr.repo && teapot.overridden",
+          "group": "1_repo@1"
+        },
+        {
+          "command": "giteaPr.openInBrowser",
+          "when": "view == giteaPr.repo && teapot.stage == ready",
+          "group": "1_repo@2"
+        },
+        {
+          "command": "giteaPr.setUrl",
+          "when": "view == giteaPr.repo",
+          "group": "9_settings@1"
+        },
+        {
+          "command": "giteaPr.setToken",
+          "when": "view == giteaPr.repo",
+          "group": "9_settings@2"
+        },
+        {
+          "command": "giteaPr.signOut",
+          "when": "view == giteaPr.repo && teapot.stage == ready",
+          "group": "9_settings@3"
+        },
+        {
+          "command": "giteaPr.clearChanges",
+          "when": "view == giteaPr.changes",
+          "group": "navigation@9"
+        },
+        {
+          "command": "giteaPr.stash",
+          "when": "view == giteaPr.stashes && teapot.stage == ready && teapot.local",
+          "group": "navigation@0"
+        },
+        {
+          "command": "giteaPr.refresh",
+          "when": "view == giteaPr.stashes",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "giteaPr.pickRepo",
+          "when": "view == giteaPr.repo && viewItem =~ /^repo/",
+          "group": "inline@1"
+        },
+        {
+          "command": "giteaPr.openInBrowser",
+          "when": "view == giteaPr.repo && viewItem =~ /^repo/",
+          "group": "inline@2"
+        },
+        {
+          "command": "giteaPr.pickRepo",
+          "when": "view == giteaPr.repo && viewItem =~ /^repo/",
+          "group": "1_repo@1"
+        },
+        {
+          "command": "giteaPr.resetRepo",
+          "when": "view == giteaPr.repo && viewItem == repo.overridden",
+          "group": "1_repo@2"
+        },
+        {
+          "command": "giteaPr.openInBrowser",
+          "when": "view == giteaPr.repo && viewItem =~ /^repo/",
+          "group": "2_web@1"
+        },
+        {
+          "command": "giteaPr.copyLink",
+          "when": "view == giteaPr.repo && viewItem =~ /^repo/",
+          "group": "2_web@2"
+        },
+        {
+          "command": "giteaPr.setToken",
+          "when": "view == giteaPr.repo && viewItem == user",
+          "group": "1_user@1"
+        },
+        {
+          "command": "giteaPr.setUrl",
+          "when": "view == giteaPr.repo && viewItem == user",
+          "group": "1_user@2"
+        },
+        {
+          "command": "giteaPr.push",
+          "when": "viewItem =~ /^branch.*\\.push/",
+          "group": "inline@1"
+        },
+        {
+          "command": "giteaPr.newPr",
+          "when": "viewItem =~ /^branch.*\\.canPr/",
+          "group": "inline@2"
+        },
+        {
+          "command": "giteaPr.push",
+          "when": "viewItem =~ /^branch.*\\.push/",
+          "group": "1_pr@1"
+        },
+        {
+          "command": "giteaPr.newPr",
+          "when": "viewItem =~ /^branch.*\\.canPr/",
+          "group": "1_pr@2"
+        },
+        {
+          "command": "giteaPr.compare",
+          "when": "viewItem =~ /^branch.*\\.(canPr|hasPr).*\\.remote/",
+          "group": "1_pr@3"
+        },
+        {
+          "command": "giteaPr.openInBrowser",
+          "when": "viewItem =~ /^branch.*\\.remote/",
+          "group": "2_web@1"
+        },
+        {
+          "command": "giteaPr.copyLink",
+          "when": "viewItem =~ /^branch.*\\.remote/",
+          "group": "2_web@2"
+        },
+        {
+          "command": "giteaPr.signOut",
+          "when": "view == giteaPr.repo && viewItem == user",
+          "group": "1_user@3"
+        },
+        {
+          "command": "giteaPr.viewChanges",
+          "when": "viewItem =~ /^branch.*\\.diff/",
+          "group": "inline@0"
+        },
+        {
+          "command": "giteaPr.viewChanges",
+          "when": "viewItem =~ /^branch.*\\.diff/",
+          "group": "1_pr@0"
+        },
+        {
+          "command": "giteaPr.createBranch",
+          "when": "viewItem =~ /^branch/ && teapot.local",
+          "group": "3_branch@1"
+        },
+        {
+          "command": "giteaPr.checkout",
+          "when": "viewItem =~ /^branch.*\\.checkout/",
+          "group": "0_branch@0"
+        },
+        {
+          "command": "giteaPr.showBranch",
+          "when": "viewItem =~ /^branch/",
+          "group": "0_branch@1"
+        },
+        {
+          "command": "giteaPr.stashApply",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "inline@0"
+        },
+        {
+          "command": "giteaPr.stashPop",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "inline@1"
+        },
+        {
+          "command": "giteaPr.stashDrop",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "inline@2"
+        },
+        {
+          "command": "giteaPr.stashShow",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "1_stash@0"
+        },
+        {
+          "command": "giteaPr.stashApply",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "1_stash@1"
+        },
+        {
+          "command": "giteaPr.stashPop",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "1_stash@2"
+        },
+        {
+          "command": "giteaPr.stashDrop",
+          "when": "view == giteaPr.stashes && viewItem == stash",
+          "group": "2_danger@0"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "giteaPr.showPr",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.mergePr",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.rebasePr",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.copyLink",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.compare",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.openInBrowser",
+          "when": "teapot.stage == ready"
+        },
+        {
+          "command": "giteaPr.openChange",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.viewChanges",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.clearChanges",
+          "when": "teapot.hasChanges"
+        },
+        {
+          "command": "giteaPr.createBranch",
+          "when": "teapot.stage == ready && teapot.local"
+        },
+        {
+          "command": "giteaPr.showBranch",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.checkout",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.fetch",
+          "when": "teapot.stage == ready && teapot.local"
+        },
+        {
+          "command": "giteaPr.pull",
+          "when": "teapot.stage == ready && teapot.local"
+        },
+        {
+          "command": "giteaPr.stash",
+          "when": "teapot.stage == ready && teapot.local"
+        },
+        {
+          "command": "giteaPr.stashApply",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.stashPop",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.stashDrop",
+          "when": "false"
+        },
+        {
+          "command": "giteaPr.stashShow",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Teapot",
+      "properties": {
+        "giteaPr.url": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Gitea server URL, for example https://gitea.example.com. Only user settings are used, so a workspace cannot redirect your token to another server."
+        },
+        "giteaPr.openOnShow": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the Teapot tab when the Teapot sidebar is shown."
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Teapot sends your Gitea token to the configured server and runs git push."
+    },
+    "virtualWorkspaces": false
+  }
+}
